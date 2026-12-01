@@ -62,6 +62,8 @@ body{font-family:'Hiragino Kaku Gothic ProN','ヒラギノ角ゴ ProN','メイ�
 .person-name{font-size:14px;font-weight:800;color:#1a3d24;line-height:1.2;word-break:break-all;}
 .empty-label{font-size:11px;color:#ccc;}
 .cell-note{font-size:9px;color:#66a875;margin-top:1px;}
+.hayami-row-header.kinder{background:#6aa84f;}
+.hayami-cell.kinder-cell{grid-column:span 3;min-height:56px;}
 
 /* ── 過去の絵本パネル ── */
 .book-preview{
@@ -142,6 +144,48 @@ body{font-family:'Hiragino Kaku Gothic ProN','ヒラギノ角ゴ ProN','メイ�
   background:#2E6B3E;color:#fff;font-size:12px;font-weight:800;
   border-radius:50%;width:26px;height:26px;display:flex;align-items:center;
   justify-content:center;flex-shrink:0;margin-top:2px;
+}
+
+/* ── スマホ縦向け：日付と早見表が1画面に収まるように ── */
+@media (max-width:540px){
+  .app-header{padding:8px 12px 0;}
+  .header-top{padding-bottom:4px;}
+  .header-top h1{font-size:13px;}
+  .header-sub{font-size:9px;margin-top:-4px;padding-bottom:5px;}
+  .month-row{padding-bottom:7px;gap:5px;}
+  .month-row label{font-size:10px;}
+  .month-select{padding:4px 8px;font-size:13px;border-radius:7px;}
+  .main-tab{padding:8px 0;font-size:11px;}
+
+  .view{padding:0 8px 32px;}
+  /* 日付はスクロールしても上に貼り付いて見えたままにする */
+  .hayami-header{
+    position:sticky;top:0;z-index:5;
+    background:#f0f7f0;padding:7px 0 5px;margin-bottom:6px;
+  }
+  .hayami-date{font-size:17px;}
+  .hayami-sub{font-size:9px;margin-top:1px;}
+
+  .hayami-grid{grid-template-columns:38px repeat(3,1fr);gap:3px;}
+  .hayami-col-header{font-size:11px;padding:5px 2px;border-radius:6px;}
+  .hayami-row-header{font-size:11px;border-radius:6px;padding:3px 1px;}
+  .hayami-cell{min-height:50px;padding:4px 3px;border-radius:7px;border-width:1px;}
+  .hayami-cell.kinder-cell{min-height:42px;}
+  .person-name{font-size:11px;}
+  .empty-label{font-size:10px;}
+  .cell-note{
+    font-size:8px;line-height:1.25;margin-top:0;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .record-card-body,.book-preview-body{padding:8px 10px;}
+}
+/* 画面の低い端末ではさらに詰める */
+@media (max-width:540px) and (max-height:720px){
+  .header-sub{display:none;}
+  .hayami-sub{display:none;}
+  .hayami-cell{min-height:42px;}
+  .hayami-cell.kinder-cell{min-height:38px;}
+  .cell-note{-webkit-line-clamp:2;}
 }
 </style>
 </head>
@@ -342,6 +386,7 @@ const SCHEDULE = {
     "6-3": { name: "立田 裕美",         book: "おばあちゃんの白い鳥 〜ガザのものがたり〜" },
   },
   "11月": { date: "11月20日（金）",
+    "幼稚園": { name: "眞志喜 徹也",     book: "創作紙芝居：世界そば" },
     "1-1": { name: "新城 霞",           book: "つきのわこぐま" },
     "1-2": { name: "武藤 むつみ",       book: "がんばれ！ねずみのおてつだい" },
     "1-3": { name: "藤澤 みちる",       book: "はじめてのクリスマス／へいわとせんそう" },
@@ -372,6 +417,7 @@ const SCHEDULE = {
 const GRADES=[1,2,3,4,5,6];
 const CLASSES=[1,2,3];
 const SKIP=['2-3']; // 存在しないクラス
+const KINDER='幼稚園';   // 早見表の上段（1クラスのみ）
 const MONTHS=['5月','6月','7月','9月','10月','11月','12月','1月','2月','3月'];
 let currentMonth='11月';
 let selectedCell=null;
@@ -402,6 +448,17 @@ function switchView(id,btn){
 }
 
 /* ── 早見表 ── */
+function fillCell(cell,rec){
+  if(rec.name){
+    const p=document.createElement('div');p.className='person-name';p.textContent=rec.name;
+    cell.appendChild(p);
+    if(rec.book){const b=document.createElement('div');b.className='cell-note';b.textContent='📚 '+rec.book;cell.appendChild(b);}
+  } else {
+    const e=document.createElement('div');e.className='empty-label';e.textContent='未定';
+    cell.appendChild(e);
+  }
+}
+
 function buildHayami(){
   const monthData=SCHEDULE[currentMonth]||{};
   const dateStr=monthData.date||currentMonth;
@@ -418,6 +475,17 @@ function buildHayami(){
     grid.appendChild(h);
   });
 
+  // 幼稚園（1クラスなので3列ぶんをつなげる）
+  const kHead=document.createElement('div');
+  kHead.className='hayami-row-header kinder';kHead.textContent='幼稚園';
+  grid.appendChild(kHead);
+  const kCell=document.createElement('div');
+  kCell.className='hayami-cell kinder-cell';
+  if(selectedCell===KINDER)kCell.classList.add('selected');
+  fillCell(kCell,monthData[KINDER]||{});
+  kCell.addEventListener('click',()=>onCellClick(KINDER,KINDER,kCell));
+  grid.appendChild(kCell);
+
   // データ行
   GRADES.forEach(g=>{
     const rh=document.createElement('div');
@@ -432,19 +500,11 @@ function buildHayami(){
         grid.appendChild(blank);
         return;
       }
-      const rec=monthData[key]||{};
       const cell=document.createElement('div');
       cell.className='hayami-cell';
       if(selectedCell===key)cell.classList.add('selected');
-      if(rec.name){
-        const p=document.createElement('div');p.className='person-name';p.textContent=rec.name;
-        cell.appendChild(p);
-        if(rec.book){const b=document.createElement('div');b.className='cell-note';b.textContent='📚 '+rec.book;cell.appendChild(b);}
-      } else {
-        const e=document.createElement('div');e.className='empty-label';e.textContent='未定';
-        cell.appendChild(e);
-      }
-      cell.addEventListener('click',()=>onCellClick(g,c,key,cell));
+      fillCell(cell,monthData[key]||{});
+      cell.addEventListener('click',()=>onCellClick(key,`${g}年${c}組`,cell));
       grid.appendChild(cell);
     });
   });
@@ -466,7 +526,7 @@ function buildAvailList(){
   });
 }
 
-function onCellClick(g,c,key,cellEl){
+function onCellClick(key,label,cellEl){
   if(selectedCell===key){
     selectedCell=null;cellEl.classList.remove('selected');
     document.getElementById('bookPreview').classList.remove('visible');
@@ -474,12 +534,12 @@ function onCellClick(g,c,key,cellEl){
   }
   document.querySelectorAll('.hayami-cell').forEach(el=>el.classList.remove('selected'));
   cellEl.classList.add('selected');selectedCell=key;
-  showBookPreview(g,c,key);
+  showBookPreview(key,label);
 }
 
-function showBookPreview(g,c,key){
+function showBookPreview(key,label){
   const preview=document.getElementById('bookPreview');
-  document.getElementById('previewClass').textContent=`${g}年${c}組`;
+  document.getElementById('previewClass').textContent=label;
   const body=document.getElementById('previewBody');
   body.innerHTML='';
   const pastMonths=getPastMonths(currentMonth);
@@ -507,6 +567,39 @@ function buildRecord(){
   const area=document.getElementById('recordArea');
   area.innerHTML='';
   const pastMonths=MONTHS.filter(m=>Object.keys(SCHEDULE[m]||{}).filter(k=>k!=='date').length>0);
+
+  function makeCard(label,key){
+    const card=document.createElement('div');card.className='record-card';
+    const hdr=document.createElement('div');hdr.className='record-card-header';
+    const badge=document.createElement('span');badge.className='record-badge';badge.textContent=label;
+    hdr.appendChild(badge);card.appendChild(hdr);
+    const body=document.createElement('div');body.className='record-card-body';
+    const rows=pastMonths.filter(m=>(SCHEDULE[m]||{})[key]);
+    if(rows.length===0){
+      const nd=document.createElement('div');nd.className='no-record';nd.textContent='まだ記録がありません';body.appendChild(nd);
+    } else {
+      rows.forEach(m=>{
+        const r=SCHEDULE[m][key];
+        const row=document.createElement('div');row.className='record-row';
+        const ml=document.createElement('span');ml.className='rr-month';ml.textContent=m;
+        const info=document.createElement('div');info.className='rr-info';
+        const pl=document.createElement('div');pl.className='rr-person';pl.textContent=r.name||'（担当者未記入）';
+        const bl=document.createElement('div');bl.className='rr-book'+(!r.book?' empty':'');bl.textContent=r.book||'（本のタイトル未記入）';
+        info.appendChild(pl);info.appendChild(bl);
+        row.appendChild(ml);row.appendChild(info);body.appendChild(row);
+      });
+    }
+    card.appendChild(body);
+    return card;
+  }
+
+  // 幼稚園
+  const kSec=document.createElement('div');kSec.className='grade-section';
+  const kLbl=document.createElement('div');kLbl.className='grade-label';kLbl.textContent='幼稚園';
+  kSec.appendChild(kLbl);
+  kSec.appendChild(makeCard('幼稚園',KINDER));
+  area.appendChild(kSec);
+
   GRADES.forEach(g=>{
     const sec=document.createElement('div');sec.className='grade-section';
     const lbl=document.createElement('div');lbl.className='grade-label';lbl.textContent=`${g}年生`;
@@ -514,27 +607,7 @@ function buildRecord(){
     CLASSES.forEach(c=>{
       const key=`${g}-${c}`;
       if(SKIP.includes(key))return;
-      const card=document.createElement('div');card.className='record-card';
-      const hdr=document.createElement('div');hdr.className='record-card-header';
-      const badge=document.createElement('span');badge.className='record-badge';badge.textContent=`${g}年${c}組`;
-      hdr.appendChild(badge);card.appendChild(hdr);
-      const body=document.createElement('div');body.className='record-card-body';
-      const rows=pastMonths.filter(m=>(SCHEDULE[m]||{})[key]);
-      if(rows.length===0){
-        const nd=document.createElement('div');nd.className='no-record';nd.textContent='まだ記録がありません';body.appendChild(nd);
-      } else {
-        rows.forEach(m=>{
-          const r=SCHEDULE[m][key];
-          const row=document.createElement('div');row.className='record-row';
-          const ml=document.createElement('span');ml.className='rr-month';ml.textContent=m;
-          const info=document.createElement('div');info.className='rr-info';
-          const pl=document.createElement('div');pl.className='rr-person';pl.textContent=r.name||'（担当者未記入）';
-          const bl=document.createElement('div');bl.className='rr-book'+(!r.book?' empty':'');bl.textContent=r.book||'（本のタイトル未記入）';
-          info.appendChild(pl);info.appendChild(bl);
-          row.appendChild(ml);row.appendChild(info);body.appendChild(row);
-        });
-      }
-      card.appendChild(body);sec.appendChild(card);
+      sec.appendChild(makeCard(`${g}年${c}組`,key));
     });
     area.appendChild(sec);
   });
