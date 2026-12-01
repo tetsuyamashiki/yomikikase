@@ -438,7 +438,16 @@ const CLASSES=[1,2,3];
 const SKIP=['2-3']; // 存在しないクラス
 const KINDER='幼稚園';   // 早見表の上段（1クラスのみ）
 const MONTHS=['5月','6月','7月','9月','10月','11月','12月','1月','2月','3月'];
-let currentMonth='11月';
+/* 開いた日の「当月」を初期表示にする。
+   4月・8月は読み聞かせがないので、次の実施月（5月・9月）を出す */
+function defaultMonth(){
+  const m=new Date().getMonth()+1;          // 1〜12
+  if(m===4)return '5月';
+  if(m===8)return '9月';
+  const label=m+'月';
+  return MONTHS.includes(label)?label:MONTHS[0];
+}
+let currentMonth=defaultMonth();
 let selectedCell=null;
 
 /* 月セレクタ */
