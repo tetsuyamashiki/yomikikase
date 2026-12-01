@@ -62,8 +62,10 @@ body{font-family:'Hiragino Kaku Gothic ProN','ヒラギノ角ゴ ProN','メイ�
 .person-name{font-size:14px;font-weight:800;color:#1a3d24;line-height:1.2;word-break:break-all;}
 .empty-label{font-size:11px;color:#ccc;}
 .cell-note{font-size:9px;color:#66a875;margin-top:1px;}
-.hayami-row-header.kinder{background:#6aa84f;}
-.hayami-cell.kinder-cell{grid-column:span 3;min-height:56px;}
+.hayami-row-header.kinder{background:#4a9ec9;}
+.hayami-cell.kinder-cell{border-color:#81d4fa;}
+.hayami-cell.kinder-cell.selected{border-color:#0288d1;background:#e1f5fe;}
+.kinder-cell .cell-note{color:#4a9ac4;}
 
 /* ── 過去の絵本パネル ── */
 .book-preview{
@@ -170,7 +172,6 @@ body{font-family:'Hiragino Kaku Gothic ProN','ヒラギノ角ゴ ProN','メイ�
   .hayami-col-header{font-size:11px;padding:5px 2px;border-radius:6px;}
   .hayami-row-header{font-size:11px;border-radius:6px;padding:3px 1px;}
   .hayami-cell{min-height:50px;padding:4px 3px;border-radius:7px;border-width:1px;}
-  .hayami-cell.kinder-cell{min-height:42px;}
   .person-name{font-size:11px;}
   .empty-label{font-size:10px;}
   .cell-note{
@@ -184,7 +185,6 @@ body{font-family:'Hiragino Kaku Gothic ProN','ヒラギノ角ゴ ProN','メイ�
   .header-sub{display:none;}
   .hayami-sub{display:none;}
   .hayami-cell{min-height:42px;}
-  .hayami-cell.kinder-cell{min-height:38px;}
   .cell-note{-webkit-line-clamp:2;}
 }
 </style>
@@ -467,15 +467,7 @@ function buildHayami(){
   const grid=document.getElementById('hayamiGrid');
   grid.innerHTML='';
 
-  // 列ヘッダー
-  grid.appendChild(document.createElement('div'));
-  ['1組','2組','3組'].forEach(t=>{
-    const h=document.createElement('div');
-    h.className='hayami-col-header';h.textContent=t;
-    grid.appendChild(h);
-  });
-
-  // 幼稚園（1クラスなので3列ぶんをつなげる）
+  // 幼稚園（組の見出しより上。枠の大きさは1組と同じ）
   const kHead=document.createElement('div');
   kHead.className='hayami-row-header kinder';kHead.textContent='幼稚園';
   grid.appendChild(kHead);
@@ -485,6 +477,16 @@ function buildHayami(){
   fillCell(kCell,monthData[KINDER]||{});
   kCell.addEventListener('click',()=>onCellClick(KINDER,KINDER,kCell));
   grid.appendChild(kCell);
+  grid.appendChild(document.createElement('div'));
+  grid.appendChild(document.createElement('div'));
+
+  // 列ヘッダー
+  grid.appendChild(document.createElement('div'));
+  ['1組','2組','3組'].forEach(t=>{
+    const h=document.createElement('div');
+    h.className='hayami-col-header';h.textContent=t;
+    grid.appendChild(h);
+  });
 
   // データ行
   GRADES.forEach(g=>{
