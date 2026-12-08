@@ -62,6 +62,11 @@ body{font-family:'Hiragino Kaku Gothic ProN','ヒラギノ角ゴ ProN','メイ�
 .person-name{font-size:14px;font-weight:800;color:#1a3d24;line-height:1.2;word-break:break-all;}
 .empty-label{font-size:11px;color:#ccc;}
 .cell-note{font-size:9px;color:#66a875;margin-top:1px;}
+/* そのクラスだけ別の日に行うときの日付 */
+.cell-date{
+  display:inline-block;padding:1px 7px;border-radius:999px;
+  background:#ef8b2c;color:#fff;font-size:10px;font-weight:800;line-height:1.5;
+}
 .hayami-row-header.kinder{background:#4a9ec9;}
 .hayami-cell.kinder-cell{border-color:#81d4fa;}
 .hayami-cell.kinder-cell.selected{border-color:#0288d1;background:#e1f5fe;}
@@ -178,6 +183,7 @@ body{font-family:'Hiragino Kaku Gothic ProN','ヒラギノ角ゴ ProN','メイ�
     font-size:8px;line-height:1.25;margin-top:0;
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
   }
+  .cell-date{font-size:9px;padding:1px 6px;}
   .record-card-body,.book-preview-body{padding:8px 10px;}
 }
 /* 画面の低い端末ではさらに詰める */
@@ -258,17 +264,17 @@ body{font-family:'Hiragino Kaku Gothic ProN','ヒラギノ角ゴ ProN','メイ�
 ════════════════════════════════════════════ */
 const MEMBERS = [
   { name:"川平 愛子",     avail:["5月","6月","7月","9月","10月","11月","12月","1月","2月","3月"], note:"子供のクラス（1-2・3-1・5-2）のみ" },
-  { name:"眞志喜 徹也",   avail:["5月","6月","7月","9月","10月","11月","12月","1月","2月","3月"], note:"12月は助っ人（クラス未配置）" },
+  { name:"眞志喜 徹也",   avail:["5月","6月","7月","9月","10月","11月","12月","1月","2月","3月"], note:"12月は2年1組（けあげさんの代わり）" },
   { name:"眞志喜 ともみ", avail:["5月","6月","9月","10月","11月","12月","1月","2月","3月"], note:"名簿の「眞志喜 知三」と同じ方" },
   { name:"東江 千歳",     avail:["9月","1月"],                                                    note:"2年" },
   { name:"富名腰 早香",   avail:["5月","6月","7月","10月","12月","1月","2月","3月"],        note:"1-3・5-3以外を希望" },
-  { name:"末吉 彩乃",     avail:["5月","6月","11月"],                                             note:"1年・3-1希望" },
+  { name:"末吉 彩乃",     avail:["5月","6月","11月","12月"],                                      note:"1年・3-1希望／12月は助っ人で6年3組" },
   { name:"真志喜 初枝",   avail:["5月","6月","7月","9月","10月","11月","12月","1月","2月","3月"], note:"" },
   { name:"プリティ宮城ちえ", avail:["5月","6月","7月","9月","10月","11月","12月","1月","2月","3月"], note:"" },
   { name:"豊島 奈緒子",   avail:["5月","6月","7月","9月","10月","11月","12月","1月","2月","3月"], note:"2-2・5-2希望" },
   { name:"新城 霞",       avail:["5月","6月","9月","10月","11月","12月"],                                                    note:"1年1組希望" },
   { name:"三浦 由美子",   avail:["5月","6月","9月","10月","11月","12月","1月","2月","3月"],        note:"" },
-  { name:"桃原 悦子",     avail:["5月","6月","9月","10月","11月","12月","1月","2月","3月"],        note:"" },
+  { name:"桃原 悦子",     avail:["5月","6月","9月","10月","11月","1月","2月","3月"],               note:"12月11日はお休み" },
   { name:"立田 裕美",     avail:["5月","6月","7月","9月","10月","11月","2月","3月"], note:"12月・1月は欠席連絡あり" },
   { name:"前田 美恵子",   avail:["5月","6月","10月","11月","12月","1月","2月","3月"],              note:"1-3・低学年希望／12月は6-1希望" },
   { name:"伊藤 祥子",     avail:["5月","6月","7月","9月","10月","11月","12月","1月","2月","3月"], note:"" },
@@ -280,8 +286,8 @@ const MEMBERS = [
   { name:"長嶺 あかね",   avail:["9月","10月","11月","12月","1月","2月","3月"],                     note:"1年生・5年生希望" },
   { name:"大城 ちえ子",     avail:["11月","12月","1月","2月","3月"], note:"新メンバー" },
   { name:"武藤 むつみ",     avail:["11月","1月","2月","3月"], note:"新メンバー・1年か2年希望" },
-  { name:"けあげ まさき",   avail:["12月","1月","2月","3月"], note:"新メンバー（認定絵本士）" },
-  { name:"藤澤 みちる",      avail:["11月","12月","1月","2月","3月"], note:"新メンバー・1-3希望（幼稚園も可）" },
+  { name:"けあげ まさき",   avail:["1月","2月","3月"], note:"新メンバー（認定絵本士）・12月はお休み" },
+  { name:"藤澤 みちる",      avail:["11月","12月","1月","2月","3月"], note:"新メンバー・1-3希望／12月は幼稚園（12月17日）" },
   { name:"池原 まきこ",     avail:["11月","1月","2月","3月"], note:"新メンバー" },
   { name:"比嘉 朗子",       avail:["11月","12月","1月","2月","3月"], note:"新メンバー・12月は3-1希望" },
 ];
@@ -405,11 +411,11 @@ const SCHEDULE = {
     "6-3": { name: "桃原 悦子",         book: "ずーっとずっとだいすきだよ" },
   },
   "12月": { date: "12月11日（金）",
-    "幼稚園": { name: "藤澤 みちる",     book: "" },
+    "幼稚園": { name: "藤澤 みちる",     book: "", date: "12月17日（木）" },
     "1-1": { name: "新城 霞",           book: "" },
     "1-2": { name: "眞志喜 ともみ",     book: "" },
     "1-3": { name: "長嶺 あかね",       book: "" },
-    "2-1": { name: "けあげ まさき",     book: "" },
+    "2-1": { name: "眞志喜 徹也",       book: "" },
     "2-2": { name: "豊島 奈緒子",       book: "" },
     "3-1": { name: "比嘉 朗子",         book: "" },
     "3-2": { name: "大城 ちえ子",       book: "" },
@@ -422,7 +428,7 @@ const SCHEDULE = {
     "5-3": { name: "大嶺 自剛",         book: "" },
     "6-1": { name: "前田 美恵子",       book: "" },
     "6-2": { name: "富名腰 早香",       book: "" },
-    "6-3": { name: "桃原 悦子",         book: "" },
+    "6-3": { name: "末吉 彩乃",         book: "" },
   },
   "1月":  { date: "1月15日（金）" },
   "2月":  { date: "2月19日（金）" },
@@ -477,6 +483,7 @@ function switchView(id,btn){
 /* ── 早見表 ── */
 function fillCell(cell,rec){
   if(rec.name){
+    if(rec.date){const d=document.createElement('div');d.className='cell-date';d.textContent=rec.date;cell.appendChild(d);}
     const p=document.createElement('div');p.className='person-name';p.textContent=rec.name;
     cell.appendChild(p);
     if(rec.book){const b=document.createElement('div');b.className='cell-note';b.textContent='📚 '+rec.book;cell.appendChild(b);}
